@@ -103,6 +103,15 @@
 		"onView:sshHosts"
 	],
 	"contributes": {
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "remote",
+					"title": "Remote Explorer",
+					"icon": "resources/remote-explorer.svg"
+				}
+			]
+		},
 		"configuration": {
 			"title": "Remote - SSH",
 			"properties": {
