@@ -50,8 +50,8 @@
 	},
 	"dependencies": {
 		"@zokugun/is-it-type": "0.8.1",
-		"glob": "13.0.6",
-		"semver": "7.8.5",
+		"glob": "14.0.9",
+		"semver": "7.8.6",
 		"simple-socks": "3.6.0",
 		"socks": "2.8.10",
 		"ssh-config": "5.3.0",
@@ -527,16 +527,21 @@
 		"@octokit/request": {
 			"content-type": "2.1.0"
 		},
+		"css-what": "8.1.0",
 		"get-uri": {
-			"basic-ftp": "6.2.3"
+			"basic-ftp": "6.2.6"
 		},
+		"glob": "$glob",
 		"magicast": {
 			"source-map-js": "1.2.2"
 		},
+		"minimatch": "11.0.21",
+		"parse5": "8.1.1",
 		"postcss": {
 			"source-map-js": "1.2.2"
 		},
 		"release-it": {
+			"semver": "$semver",
 			"undici": "7.30.1"
 		}
 	},
