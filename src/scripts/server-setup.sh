@@ -67,7 +67,7 @@ fail_and_exit() {
 
 print_local_download_request() {
   echo "%%SCRIPT_ID%%: local-download-request"
-  echo "platform==$SERVER_PLATFORM=="
+  echo "platform==$PLATFORM=="
   echo "serverArch==$SERVER_ARCH=="
   echo "serverDir==$SERVER_DIR=="
   echo "%%SCRIPT_ID%%: local-download-request-end"
