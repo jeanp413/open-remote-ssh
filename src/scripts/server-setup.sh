@@ -288,9 +288,24 @@ if [[ "$MODIFY_PRODUCT_JSON" == "true" ]]; then
 fi
 
 # Try to find if server is already running
+# Match the pidfile PID exactly. `grep $SERVER_PID` is a substring search, so a
+# stale PID whose digits appear in the server path can match the grep process
+# itself and falsely report that the server is still running.
+SERVER_RUNNING_PROCESS=
 if [[ -f $SERVER_PIDFILE ]]; then
   SERVER_PID="$(cat $SERVER_PIDFILE)"
-  SERVER_RUNNING_PROCESS="$( ps -o pid,args | grep $SERVER_PID | grep $SERVER_SCRIPT )"
+  if [[ "$SERVER_PID" =~ ^[0-9]+$ ]]; then
+    SERVER_CMDLINE=
+    if [[ -r "/proc/$SERVER_PID/cmdline" ]]; then
+      SERVER_CMDLINE="$(tr '\0' ' ' < "/proc/$SERVER_PID/cmdline")"
+    else
+      # BusyBox ps has no -p/-ww; select the PID column after listing processes.
+      SERVER_CMDLINE="$( (ps -o pid=,args= -A || ps -o pid,args) 2>/dev/null | awk -v pid="$SERVER_PID" '$1 == pid { $1=""; sub(/^[[:space:]]+/, ""); print; exit }' )"
+    fi
+    if [[ "$SERVER_CMDLINE" == *"$SERVER_SCRIPT"* ]]; then
+      SERVER_RUNNING_PROCESS="$SERVER_PID $SERVER_CMDLINE"
+    fi
+  fi
 else
   SERVER_RUNNING_PROCESS="$( (ps -o pid,args -A || ps -o pid,args) | grep $SERVER_SCRIPT | grep -v grep )"
 fi
