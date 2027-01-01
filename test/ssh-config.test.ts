@@ -24,6 +24,45 @@ describe('ssh config includes', () => {
 		expect(config.getHostConfiguration('included').HostName).to.eql('10.0.0.1');
 	});
 
+	it('resolves an Include with several paths', async () => {
+		vol.fromJSON({
+			[USER_CONFIG]: 'Include config.d/first config.d/second\n\nHost local\n  HostName 127.0.0.1\n',
+			[path.join(USER_CONFIG_DIR, 'first')]: 'Host first\n  HostName 10.0.0.1\n',
+			[path.join(USER_CONFIG_DIR, 'second')]: 'Host second\n  HostName 10.0.0.2\n',
+		});
+
+		const config = await SSHConfiguration.loadFromFS();
+
+		expect(config.getAllConfiguredHosts()).to.eql(['first', 'second', 'local']);
+		expect(config.getHostConfiguration('first').HostName).to.eql('10.0.0.1');
+		expect(config.getHostConfiguration('second').HostName).to.eql('10.0.0.2');
+	});
+
+	it('resolves an Include with several quoted paths trailing a Host block', async () => {
+		vol.fromJSON({
+			[USER_CONFIG]: 'Host local\n  HostName 127.0.0.1\n\nInclude "config.d/with space/first" "config.d/second"\n',
+			[path.join(USER_CONFIG_DIR, 'with space', 'first')]: 'Host first\n  HostName 10.0.0.1\n',
+			[path.join(USER_CONFIG_DIR, 'second')]: 'Host second\n  HostName 10.0.0.2\n',
+		});
+
+		const config = await SSHConfiguration.loadFromFS();
+
+		expect(config.getAllConfiguredHosts()).to.eql(['local', 'first', 'second']);
+		expect(config.getHostConfiguration('first').HostName).to.eql('10.0.0.1');
+		expect(config.getHostConfiguration('second').HostName).to.eql('10.0.0.2');
+	});
+
+	it('resolves an Include whose path holds a comma', async () => {
+		vol.fromJSON({
+			[USER_CONFIG]: 'Include config.d/one,two\n',
+			[path.join(USER_CONFIG_DIR, 'one,two')]: 'Host included\n  HostName 10.0.0.1\n',
+		});
+
+		const config = await SSHConfiguration.loadFromFS();
+
+		expect(config.getAllConfiguredHosts()).to.eql(['included']);
+	});
+
 	it('resolves an Include trailing a Host block', async () => {
 		vol.fromJSON({
 			[USER_CONFIG]: 'Host local\n  HostName 127.0.0.1\n\nInclude config.d/*\n',
