@@ -96,7 +96,8 @@ function normalizeSSHConfig(config: SSHConfig) {
 }
 
 async function resolveInclude(line: Section, userConfig: boolean): Promise<SSHConfig[]> {
-    const values = (line.value as string).split(',').map(s => s.trim());
+    // ssh-config returns several paths as a list of tokens, and a single path as a string.
+    const values = Array.isArray(line.value) ? line.value.map(v => v.val) : [line.value];
     const configs: SSHConfig[] = [];
     for (const value of values) {
         const includePaths = await glob(normalizeToSlash(untildify(value)), {
